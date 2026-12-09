@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   refresh completes. The `PendingTransaction` path of `prepareTransaction` skips the refresh this
   way, and the `SignedContingentInput` overload still refreshes. A store restored from bytes
   refreshes once first.
+- The tombstone block of a new transaction is 50 blocks past the larger of the store and consensus
+  block indices, so a store that lags consensus doesn't produce a tombstone behind the chain. This
+  covers the `prepareTransaction` overloads returning a `PendingTransaction`, `defragmentAccount`
+  and `cancelSignedContingentInput`.
 
 ## [6.1.6] - 2026-10-26
 

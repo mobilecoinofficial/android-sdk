@@ -1008,9 +1008,7 @@ public final class MobileCoinClient implements MobileCoinAccountClient, MobileCo
             throw new IllegalArgumentException("Mixed token type transactions not supported");
         }
         final byte[] rngSeed = newBuilderSeed(rng);
-        UnsignedLong blockIndex = txOutStore.getCurrentBlockIndex();
-        UnsignedLong tombstoneBlockIndex = blockIndex
-                .add(UnsignedLong.fromLongBits(DEFAULT_NEW_TX_BLOCK_ATTEMPTS));
+        UnsignedLong tombstoneBlockIndex = getNewTransactionTombstoneBlockIndex();
         HashSet<FogUri> reportUris = reportUrisFor(recipient);
         // fetch reports and rings in parallel
         long startTime = System.currentTimeMillis();
@@ -1433,6 +1431,22 @@ public final class MobileCoinClient implements MobileCoinAccountClient, MobileCo
             return true;
         }
         return false;
+    }
+
+    /**
+     * Returns the tombstone block of a new transaction, from the larger of the store and uncached
+     * consensus block indices.
+     */
+    @NonNull
+    private UnsignedLong getNewTransactionTombstoneBlockIndex() throws NetworkException {
+        UnsignedLong storeIndex = txOutStore.getCurrentBlockIndex();
+        // Fetch uncached because the cached block info can lag consensus.
+        UnsignedLong consensusIndex = UnsignedLong.fromLongBits(
+                blockchainClient.fetchLastBlockInfo().getIndex());
+        UnsignedLong latestIndex = storeIndex.compareTo(consensusIndex) > 0
+                ? storeIndex
+                : consensusIndex;
+        return latestIndex.add(UnsignedLong.fromLongBits(DEFAULT_NEW_TX_BLOCK_ATTEMPTS));
     }
 
     @NonNull
