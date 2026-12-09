@@ -1441,18 +1441,21 @@ public final class MobileCoinClient implements MobileCoinAccountClient, MobileCo
     }
 
     /**
-     * Retrieve the list of account's unspent TxOuts
+     * Returns the unspent TxOuts after syncing with Fog if the store's last sync hasn't completed.
      */
     @NonNull
     Set<OwnedTxOut> getAllUnspentTxOuts() throws InvalidFogResponse, NetworkException,
             AttestationException, FogSyncException {
         Logger.d(TAG, "Getting all unspent TxOuts");
-        getTxOutStore().refresh(
-                viewClient,
-                ledgerClient,
-                fogBlockClient
-        );
-        return getTxOutStore().getUnspentTxOuts();
+        TxOutStore store = getTxOutStore();
+        if (!store.wasLastRefreshComplete()) {
+            store.refresh(
+                    viewClient,
+                    ledgerClient,
+                    fogBlockClient
+            );
+        }
+        return store.getUnspentTxOuts();
     }
 
     @NonNull

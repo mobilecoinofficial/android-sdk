@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- `estimateTotalFee`, `prepareTransaction`, `defragmentAccount` and `requiresDefragmentation` read
+  the unspent TxOuts without a Fog view request once a refresh of the account's `TxOutStore` has
+  completed without another refresh running alongside it. The SDK refreshes the store until one
+  refresh completes. The `PendingTransaction` path of `prepareTransaction` skips the refresh this
+  way, and the `SignedContingentInput` overload still refreshes. A store restored from bytes
+  refreshes once first.
+
 ## [6.1.6] - 2026-10-26
 
 ### Changed
