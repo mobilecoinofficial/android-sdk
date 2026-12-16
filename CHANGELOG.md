@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [6.1.7] - 2026-12-16
 
 ### Changed
 - `estimateTotalFee`, `prepareTransaction`, `defragmentAccount` and `requiresDefragmentation` read
@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   block indices, so a store that lags consensus doesn't produce a tombstone behind the chain. This
   covers the `prepareTransaction` overloads returning a `PendingTransaction`, `defragmentAccount`
   and `cancelSignedContingentInput`.
+
+### Upgrading
+No code changes are *required* to upgrade from 6.1.6 to 6.1.7. Consensus rejects a transaction
+built from a coin that another client spent after the last refresh.
 
 ## [6.1.6] - 2026-10-26
 
