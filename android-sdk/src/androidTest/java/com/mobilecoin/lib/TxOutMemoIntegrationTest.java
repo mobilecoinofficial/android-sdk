@@ -207,6 +207,8 @@ public class TxOutMemoIntegrationTest extends FundedTest {
     private static MobileCoinClient cloneClientWithMockServices(final MobileCoinClient client) throws Exception {
         final BlockchainClient mockBlockchainClient = mock(BlockchainClient.class);
         when(mockBlockchainClient.getOrFetchNetworkBlockVersion()).thenReturn(MEMO_BLOCK_VERSION - 1);
+        when(mockBlockchainClient.fetchLastBlockInfo())
+                .thenAnswer(invocation -> client.blockchainClient.fetchLastBlockInfo());
         return new MobileCoinClient(
                 client.getAccountKey(),
                 client.getTxOutStore(),

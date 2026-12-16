@@ -65,6 +65,15 @@ class TxOutStore implements Parcelable {
     // TxOuts recovered from missed blocks
     private ConcurrentLinkedQueue<OwnedTxOut> recoveredTxOuts;
 
+    // True when the newest refresh completed and didn't run alongside another
+    // refresh.
+    private volatile boolean wasLastRefreshComplete = false;
+    // Counts the refreshes that are running now, guarded by refreshFlagLock.
+    private int runningRefreshCount = 0;
+    // True when another refresh was running as the newest refresh started.
+    private boolean wasLatestRefreshOverlapped = false;
+    private final Object refreshFlagLock = new Object();
+
     TxOutStore(@NonNull AccountKey accountKey) {
         this.seeds = new HashMap<>();
         this.decommissionedIngestInvocationIds = new HashSet<>();
@@ -146,7 +155,39 @@ class TxOutStore implements Parcelable {
         return ledgerTotalTxCount;
     }
 
+    /**
+     * Returns true when the latest {@link #refresh} in this process finished without throwing and
+     * ran alone.
+     */
+    boolean wasLastRefreshComplete() {
+        return wasLastRefreshComplete;
+    }
+
     void refresh(
+            @NonNull AttestedViewClient viewClient,
+            @NonNull AttestedLedgerClient ledgerClient,
+            @NonNull FogBlockClient blockClient
+    ) throws InvalidFogResponse, NetworkException, AttestationException, FogSyncException {
+        synchronized (refreshFlagLock) {
+            wasLatestRefreshOverlapped = runningRefreshCount > 0;
+            runningRefreshCount++;
+            wasLastRefreshComplete = false;
+        }
+        boolean isRefreshComplete = false;
+        try {
+            doRefresh(viewClient, ledgerClient, blockClient);
+            isRefreshComplete = true;
+        } finally {
+            synchronized (refreshFlagLock) {
+                runningRefreshCount--;
+                if (isRefreshComplete && !wasLatestRefreshOverlapped) {
+                    wasLastRefreshComplete = true;
+                }
+            }
+        }
+    }
+
+    private void doRefresh(
             @NonNull AttestedViewClient viewClient,
             @NonNull AttestedLedgerClient ledgerClient,
             @NonNull FogBlockClient blockClient

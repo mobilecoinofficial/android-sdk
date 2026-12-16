@@ -37,7 +37,7 @@ report_results() {
 
 gcloud firebase test android run \
     --type instrumentation \
-    --device model=Pixel2.arm,version=33 \
+    --device model=MediumPhone.arm,version=33 \
     --app "$APP" \
     --test "$TEST" \
     --timeout 45m 2>&1 | tee /tmp/ftl-tests.log
